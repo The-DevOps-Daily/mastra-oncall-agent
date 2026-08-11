@@ -1,0 +1,23 @@
+{
+  "name": "mastra-oncall-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An on-call incident agent built on Mastra, with a crash/resume harness that measures what durable execution actually buys you.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "incident": "node --experimental-strip-types src/run-incident.ts",
+    "crash-test": "node --experimental-strip-types src/experiments/crash-resume.ts",
+    "eval": "node --experimental-strip-types src/experiments/eval-triage.ts",
+    "baseline": "node --experimental-strip-types src/experiments/baseline-loop.ts"
+  },
+  "dependencies": {
+    "@mastra/core": "^1.57.0",
+    "@mastra/libsql": "latest",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.6.0"
+  }
+}

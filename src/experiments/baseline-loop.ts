@@ -7,10 +7,14 @@
 // the point of the comparison.
 import { ALERTS, DEPLOYS, ERROR_RATES } from '../incident-data.ts';
 
-const KEY = process.env.DO_INFERENCE_KEY;
-if (!KEY) throw new Error('DO_INFERENCE_KEY is not set');
-const URL_ = process.env.MODEL_URL ?? 'https://inference.do-ai.run/v1';
-const MODEL = (process.env.MODEL_ID ?? 'openai/deepseek-v4-pro').replace(/^openai\//, '');
+const openaiKey = process.env.OPENAI_API_KEY;
+const KEY = openaiKey ?? process.env.DO_INFERENCE_KEY;
+if (!KEY) throw new Error('Set OPENAI_API_KEY or DO_INFERENCE_KEY');
+const defaults = openaiKey
+  ? { id: 'gpt-5', url: 'https://api.openai.com/v1' }
+  : { id: 'deepseek-v4-pro', url: 'https://inference.do-ai.run/v1' };
+const URL_ = process.env.MODEL_URL ?? defaults.url;
+const MODEL = (process.env.MODEL_ID ?? defaults.id).replace(/^openai\//, '');
 
 type Msg = { role: string; content: string | null; tool_calls?: any[]; tool_call_id?: string };
 

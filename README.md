@@ -28,21 +28,19 @@ IDEMPOTENT=1 npm run crash-test  # with the guard
 
 ```bash
 npm install
-export DO_INFERENCE_KEY=...    # any OpenAI-compatible endpoint
+export OPENAI_API_KEY=...      # or DO_INFERENCE_KEY for the DigitalOcean gateway
 npm run incident               # one incident, end to end
 ```
 
 The model is configured in one place, `src/mastra.ts`:
 
 ```ts
-export const MODEL = {
-  id: process.env.MODEL_ID ?? 'openai/deepseek-v4-pro',
-  url: process.env.MODEL_URL ?? 'https://inference.do-ai.run/v1',
-  apiKey,
-};
+const defaults = openaiKey
+  ? { id: 'openai/gpt-5', url: 'https://api.openai.com/v1' }
+  : { id: 'openai/deepseek-v4-pro', url: 'https://inference.do-ai.run/v1' };
 ```
 
-Point `MODEL_URL` and `MODEL_ID` at OpenAI, Anthropic or anything else OpenAI-compatible. Nothing else in the codebase changes.
+Set `OPENAI_API_KEY` and it talks to OpenAI directly. Set `DO_INFERENCE_KEY` instead and it goes through DigitalOcean's gateway. Override `MODEL_ID` and `MODEL_URL` for anything else OpenAI-compatible. Nothing else in the codebase changes.
 
 ## What is in here
 

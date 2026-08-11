@@ -3,17 +3,23 @@ import { Agent } from '@mastra/core/agent';
 import { LibSQLStore } from '@mastra/libsql';
 import { incidentWorkflow } from './workflow.ts';
 
-const apiKey = process.env.DO_INFERENCE_KEY;
-if (!apiKey) throw new Error('DO_INFERENCE_KEY is not set. See README.');
+// Any OpenAI-compatible endpoint works. Set OPENAI_API_KEY to talk to OpenAI
+// directly, or DO_INFERENCE_KEY to go through DigitalOcean's gateway. Nothing
+// else in the codebase changes, which is what model neutrality buys you.
+const openaiKey = process.env.OPENAI_API_KEY;
+const gatewayKey = process.env.DO_INFERENCE_KEY;
+const apiKey = openaiKey ?? gatewayKey;
+if (!apiKey) throw new Error('Set OPENAI_API_KEY or DO_INFERENCE_KEY. See README.');
 
-// Any OpenAI-compatible endpoint works here. We point at DigitalOcean's
-// inference gateway; swapping to OpenAI or Anthropic directly is a change to
-// these three fields and nothing else in the codebase.
+const defaults = openaiKey
+  ? { id: 'openai/gpt-5', url: 'https://api.openai.com/v1' }
+  : { id: 'openai/deepseek-v4-pro', url: 'https://inference.do-ai.run/v1' };
+
 // Mastra types the model id as `provider/model`, so keep that shape when
 // overriding via MODEL_ID.
 export const MODEL = {
-  id: (process.env.MODEL_ID ?? 'openai/deepseek-v4-pro') as `${string}/${string}`,
-  url: process.env.MODEL_URL ?? 'https://inference.do-ai.run/v1',
+  id: (process.env.MODEL_ID ?? defaults.id) as `${string}/${string}`,
+  url: process.env.MODEL_URL ?? defaults.url,
   apiKey,
 };
 
